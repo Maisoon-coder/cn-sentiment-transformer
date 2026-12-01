@@ -7,6 +7,10 @@ __pycache__/
 venv/
 .tmp/
 
+# pytest 的临时目录（TEMP 恰好指向项目根时会在根目录生成）
+pytest-of-*/
+pytest-*/
+
 # ---- 训练产物（可由 `run.py` 在 30 秒内重建，不进版本库）----
 outputs/
 

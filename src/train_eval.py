@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """src/train_eval.py —— D（训练、集成、代码主讲）的模块。
 
 职责：把 C 的数据 + B/C 的模型，训成"能拿上台的数字"。
@@ -322,6 +322,13 @@ def run_model(name: str, records, stoi, emb_init, epochs: int) -> Dict[str, obje
     preds = predict_rows(model, records, stoi, split="test")
     write_rows(preds, out / f"preds_{name}.csv")
 
+    # 相对路径只用于日志好看；若输出目录不在项目内（例如测试用临时目录，
+    # 或用户传了绝对路径），relative_to 会抛 ValueError，这里退回绝对路径。
+    try:
+        ckpt_display = str(ckpt.relative_to(ROOT))
+    except ValueError:
+        ckpt_display = str(ckpt)
+
     return {
         "model": name,
         "seed": CFG.train.seed,
@@ -339,7 +346,7 @@ def run_model(name: str, records, stoi, emb_init, epochs: int) -> Dict[str, obje
         "train_sec": round(train_sec, 2),
         "avg_epoch_sec": round(train_sec / len(epoch_rows), 2),
         "first_epoch_sec": epoch_rows[0]["epoch_sec"],
-        "ckpt": str(ckpt.relative_to(ROOT)),
+        "ckpt": ckpt_display,
     }
 
 
