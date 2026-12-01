@@ -1,0 +1,10 @@
+# 训练与运行环境（CPU 即可，无需 GPU）
+# 安装：pip install -r requirements.txt
+# 若下载慢，用清华镜像：pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+torch>=2.4
+numpy>=1.24
+matplotlib>=3.7
+pytest>=7.0
+
+# 分词默认用字符级，不需要 jieba；若改为词级再放开下面这行
+# jieba>=0.42

@@ -1,0 +1,13 @@
+# 换行符策略：代码与文档统一 LF；数据文件禁止任何转换
+#
+# 为什么数据文件必须 -text：
+#   README 承诺全组使用同一份 CSV（SHA-256 = 1d414b9c…）。
+#   若 git 把 LF 转成 CRLF，检出后的字节就变了，哈希校验必然失败，
+#   splits.csv 的划分也会被误认为"对不上"。所以 data/ 下的文件按二进制原样存。
+* text=auto eol=lf
+
+data/*.csv   -text
+data/*.json  -text
+
+*.png  binary
+*.pt   binary

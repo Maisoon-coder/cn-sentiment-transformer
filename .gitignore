@@ -1,0 +1,24 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.tmp/
+
+# ---- 训练产物（可由 `run.py` 在 30 秒内重建，不进版本库）----
+outputs/
+
+# ---- 本地垃圾与打包 ----
+.DS_Store
+Thumbs.db
+*.zip
+*.log
+
+# 说明：data/ 与 report/ 是刻意提交的
+#   data/    3 MB：原始 CSV + splits.csv + vocab.json + examples.csv
+#            提交后 clone 下来即可直接 `run.py`，不必重新下载与核对哈希；
+#            若你更希望仓库瘦身，可把 data/ 加进来，但 README 的「同一哈希」约定要保留。
+#   report/  各人的核查记录与自动生成的报告（data_check / error_cases / repro_check 等），
+#            是答辩材料的一部分，必须进版本库。
