@@ -7,6 +7,23 @@
 
 ---
 
+## 0. 快速开始
+
+```bash
+git clone git@github.com:Maisoon-coder/cn-sentiment-transformer.git
+cd cn-sentiment-transformer
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe run.py
+```
+
+- 仓库**已包含数据**（`data/`，3 MB），无需另行下载，也不用核对哈希；
+- 需要 **Python 3.10–3.13**：3.14 在 PyPI 上还没有对应的 torch 轮子；
+- 全程 CPU，两个基线约 7 秒、三模型约 25 秒，远低于 600 秒验收线；
+- 想先看结论而不跑代码：`report/error_cases.md`、`report/repro_check.md`、`docs/D_验收记录.md`。
+
+---
+
 ## 1. 环境准备
 
 ### 1.1 运行环境
