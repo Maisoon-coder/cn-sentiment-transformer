@@ -202,13 +202,14 @@ project/
 
 | 命令 | 期望结果 | 状态 |
 |---|---|---|
-| `.venv\Scripts\python.exe run.py` | 退出码 0；`outputs/metrics.csv` 每模型一行；`run.json` 记录总耗时 ≤600 秒 | ✅ 两模型 6.5 s；三模型待 B |
-| `run.py --demo` | 5 秒内打印三句预测与正类概率，并重写三张图 | ⏳ 待 B 的 `visualize.py` |
-| `.venv\Scripts\python.exe -m pytest -q` | 16 passed | ✅ |
+| `.venv\Scripts\python.exe run.py` | 退出码 0；`outputs/metrics.csv` 三模型各一行；`run.json` 记录总耗时 ≤600 秒 | ✅ 三模型 9.3 s |
+| `run.py --demo` | 5 秒内打印三句预测与正类概率，并写出 `attn_{pos,neg,turn}.png` | ✅ 三张图已出，诊断 PAD 列=0、行和误差 1e-7 |
+| `.venv\Scripts\python.exe -m pytest -q` | 24 passed（底座 9 + 接口 7 + B 模块 8） | ✅ |
 | `.venv\Scripts\python.exe scripts\check_env.py` | 种子可复现 OK，写 `outputs/env_check.txt` | ✅ |
-| `.venv\Scripts\python.exe scripts\repro_check.py` | 两次运行指标/预测/权重逐字节一致 | ✅ |
-| `.venv\Scripts\python.exe scripts\error_analysis.py` | 生成 `report/error_cases.md` | ✅ |
+| `.venv\Scripts\python.exe scripts\repro_check.py` | 两次运行指标/预测/权重逐字节一致（三模型） | ✅ 7/7 PASS |
+| `.venv\Scripts\python.exe scripts\error_analysis.py` | 生成 `report/error_cases.md`（三模型） | ✅ |
 | `.venv\Scripts\python.exe scripts\demo_check.py` | 生成 `report/demo_sentences_check.md`，三句无泄漏 | ✅ |
+| `.venv\Scripts\python.exe -I src\selftest_B.py` | B 的独立自测全部 PASS | ✅ 30 项全过 |
 
 ---
 
@@ -216,13 +217,14 @@ project/
 
 | 模型 | 参数量 | 实跑轮 | 测试答对 | 测试 acc | 测试 macro-F1 | 耗时 |
 |---|---:|---:|---:|---:|---:|---:|
-| MLP | 56,674 | 5 | 77/120 | 0.6417 | 0.6410 | 1.6 s |
-| TextCNN | 63,378 | 5 | 79/120 | 0.6583 | 0.6554 | 3.5 s |
-| Transformer | 64,162（预估） | — | 等 B 交付 | — | — | — |
+| MLP | 56,674 | 5 | 77/120 | 0.6417 | 0.6410 | 1.2 s |
+| TextCNN | 63,378 | 5 | 79/120 | 0.6583 | 0.6554 | 2.9 s |
+| **Transformer** | **64,162** | 5 | **76/120** | **0.6333** | **0.6332** | 3.4 s |
 
-- 参数量口径：`32 × V + 8,610`，V=1,736 → **64,162**（方案上限 72,610）
-- 验收线：三模型首轮合计 **1.0 s**（线 100 s）、全流程 **6.5 s**（线 600 s）
-- 错例与切片分析见 `report/error_cases.md`：**含转折句的 26 条测试样本，两个模型都只有 46–50%**
+- 参数量口径：`32 × V + 8,610`，V=1,736 → **64,162**（方案上限 72,610），与 B 的 `HANDOFF_B.md` §3 逐项一致
+- 验收线：三模型首轮合计 **1.5 s**（线 100 s）、全流程 **9.3 s**（线 600 s）
+- 错例与切片分析见 `report/error_cases.md`：**含转折句的 26 条测试样本，三个模型都只有 46–50%**
+- 三张热力图怎么讲见 `report/heatmap_reading_guide.md`（含实测权重与两处"预期 vs 实图"差异）
 
 ---
 

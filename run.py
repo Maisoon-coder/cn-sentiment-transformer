@@ -65,14 +65,30 @@ def record_run(args: argparse.Namespace, extra: dict | None = None) -> Path:
 
 
 def demo() -> int:
-    """--demo：只加载权重、不训练。给 E 录屏 / 现场演示用。"""
+    """--demo：只加载权重、不训练。给 E 录屏 / 现场演示用。
+
+    B 的可视化入口是 `visualize.run_demo(weights_path=..., vocab_path=..., examples_path=..., out_dir=...)`，
+    返回三句的预测、正类概率、焦点行 Top-2 与诊断结果，并写出三张 PNG。
+    """
     try:
-        from visualize import demo_three_examples  # B 的模块
+        from visualize import run_demo  # B 的模块
     except ModuleNotFoundError:
         print("[未就绪] B 的 src/visualize.py 还没到，--demo 暂时不可用。")
-        print("        等 B 交付后再跑；在此之前用 train_eval 的 preds_*.csv 代替。")
         return 0
-    return demo_three_examples()
+
+    weights = CFG.out_dir / "best_transformer.pt"
+    if not weights.exists():
+        print(f"[缺少权重] 未找到 {weights}，请先跑一次 `run.py` 训练（约 25 秒）。")
+        return 0
+
+    payload = run_demo(
+        weights_path=weights,
+        vocab_path=CFG.data.vocab_path,
+        examples_path=CFG.data.examples_path,
+        out_dir=CFG.out_dir,
+    )
+    print(f"\n三张热力图已写入 {CFG.out_dir}（attn_pos/neg/turn.png）")
+    return 0 if payload else 1
 
 
 def main(argv=None) -> int:

@@ -31,6 +31,7 @@ import torch  # noqa: E402
 import data as dm  # noqa: E402
 from config import CFG  # noqa: E402
 from train_eval import get_model  # noqa: E402
+from utils import load_checkpoint  # noqa: E402
 
 
 def load_examples() -> list[dict]:
@@ -91,8 +92,7 @@ def main() -> int:
     results: dict[str, list[dict]] = {}
     for m in usable:
         model = get_model(m, len(stoi))
-        payload = torch.load(ckpt_paths[m], map_location="cpu", weights_only=False)
-        model.load_state_dict(payload["model_state"])
+        load_checkpoint(model, ckpt_paths[m])  # 兼容 model_state_dict / state_dict / model_state
         model.eval()
         rows = []
         for ex in examples:

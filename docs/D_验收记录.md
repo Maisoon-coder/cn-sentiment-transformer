@@ -163,3 +163,43 @@ MLP 的置信度天花板只有 0.78，且判对/判错几乎同分布——**�
 **其它事实**：两个模型**同时判错** 28/120 = 23.3%，集中在含否定/转折的句子；说明瓶颈是组合语义，不是容量。
 
 > 报告由 `scripts/error_analysis.py` 自动生成，B 的 Transformer 到位后重跑一条命令即可把三模型并进同一张表。
+
+## 十一、B 模块接入验收（三模型齐活）
+
+**B 交付**：`src/attention.py`（手写单头，6 行与 P9 逐行对应）、`src/encoder.py`（正弦位置编码 + 1 层编码器 + 均值池化 + 分类头）、`src/visualize.py`（三图 + 诊断 + 补充对照句）、`src/selftest_B.py`、`HANDOFF_B.md`、`report/B_slides_P3-5.md`，另附三张 `[未训练自测权重]` 预览图。原样并入，哈希逐个核对一致。
+
+**我方独立验收**（`tests/test_encoder_b.py`，不依赖 B 自己的自测）：8 项全通过
+
+| 断言 | 结果 |
+| --- | --- |
+| `forward(ids, valid)` → `[B,2]`、无 NaN | PASS |
+| `return_attention=True` → `(logits, attn[B,48,48])` | PASS |
+| 每行权重和 = 1 | PASS |
+| PAD 列严格为 0 | PASS |
+| 权重 == 手算 `softmax(QKᵀ/√32)` | PASS |
+| 参数量 == `32V+8,610` == **64,162** | PASS |
+| 去尾部 PAD 不变 / 换字序会变 | PASS |
+| 能被 `train_eval.run_model` 原样训练并落盘 | PASS |
+
+B 自己的 `python -I src/selftest_B.py` 也是 30 项全 PASS。
+
+**接入时修掉的两处接口不匹配**（都是"只有真跑才会暴露"的那类）：
+
+1. **权重键名**：`utils.save_checkpoint` 原来写 `model_state`，而 B 的 `visualize.py` 按 `model_state_dict / state_dict / model` 查找 → 加载必挂。统一改为 `model_state_dict`，`load_checkpoint` 兼容三种旧键名；`scripts/demo_check.py` 里硬编码的旧键名也一并改掉。
+2. **demo 入口**：`run.py --demo` 原来调 `visualize.demo_three_examples`，B 的实际入口是 `run_demo(...)` → 改成按 B 的签名调用。
+
+**三模型最终结果（5 轮，与 `outputs/metrics.csv` 一致）**
+
+| 模型 | 参数量 | 测试答对 | acc | macro-F1 | 耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MLP | 56,674 | 77/120 | 0.6417 | 0.6410 | 1.2 s |
+| TextCNN | 63,378 | 79/120 | 0.6583 | 0.6554 | 2.9 s |
+| Transformer | 64,162 | 76/120 | 0.6333 | 0.6332 | 3.4 s |
+
+三模型首轮合计 1.5 s（线 100 s）、全流程 9.3 s（线 600 s）；`repro_check.py` 7/7 PASS（含 Transformer 权重逐字节一致）。
+
+**热力图暴露的事实（详见 `report/heatmap_reading_guide.md`）**
+
+- `neg`「房间并不干净。」判成正面 P(正)=0.861（三模型全错）；「6净」这一行给「4不」的权重只有 **0.047**，低于均匀基准 0.143 → 模型根本没读否定词。这是"为什么错"最直接的证据。
+- `turn` 判对（0.796），但「服」行给「但是」只有 0.079/0.080、「小」只有 0.017 → **它是靠后半句词袋式判对的，不是靠理解转折**。E 讲图时不能说"模型理解了转折"。
+- 补充对照「虽然住得很舒服,但是房间太小了。」→ 判负 0.391，说明它对转折后内容敏感，但更像"看结尾几个字"。

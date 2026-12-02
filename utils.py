@@ -241,18 +241,32 @@ def load_json(path: Path) -> Any:
 
 # --------------------------------------------------------------------------- #
 # 六、模型存取。checkpoints 里同时存 cfg，保证"旧模型知道自己是按什么参数训的"
+#
+# 键名约定：用 "model_state_dict"（PyTorch 生态的通用写法）。
+# 原因：B 的 visualize.py 加载权重时按 model_state_dict / state_dict / model 三个键名
+# 依次尝试，用 "model_state" 会匹配不上、直接抛 unexpected key。这个坑只有真跑一遍才会暴露。
 # --------------------------------------------------------------------------- #
+STATE_KEYS = ("model_state_dict", "state_dict", "model_state")
+
+
 def save_checkpoint(model: nn.Module, path: Path, extra: Optional[dict] = None) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    payload = {"model_state": model.state_dict(), "config": CFG.to_dict()}
+    payload = {"model_state_dict": model.state_dict(), "config": CFG.to_dict()}
     if extra:
         payload.update(extra)
     torch.save(payload, path)
 
 
 def load_checkpoint(model: nn.Module, path: Path, strict: bool = True) -> dict:
+    """加载权重，兼容三种历史键名（model_state_dict / state_dict / model_state）。"""
     payload = torch.load(path, map_location="cpu", weights_only=False)
-    model.load_state_dict(payload["model_state"], strict=strict)
+    for key in STATE_KEYS:
+        if isinstance(payload, dict) and key in payload:
+            model.load_state_dict(payload[key], strict=strict)
+            break
+    else:
+        # 传入的就是裸 state_dict
+        model.load_state_dict(payload, strict=strict)
     return payload
 
 
