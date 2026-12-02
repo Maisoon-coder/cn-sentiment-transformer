@@ -1,0 +1,4 @@
+﻿model,seed,vocab_size,n_params,epochs_cap,epochs_run,best_epoch,val_acc,val_f1,test_correct,n_test,test_acc,test_f1,train_sec,avg_epoch_sec,first_epoch_sec,ckpt
+mlp,42,1736,56674,5,5,5,0.6333,0.6333,77,120,0.6417,0.641,1.26,0.25,0.25,outputs\best_mlp.pt
+textcnn,42,1736,63378,5,5,5,0.7417,0.7386,79,120,0.6583,0.6554,2.92,0.58,0.58,outputs\best_textcnn.pt
+transformer,42,1736,64162,5,5,5,0.7083,0.7082,76,120,0.6333,0.6332,3.32,0.66,0.59,outputs\best_transformer.pt
