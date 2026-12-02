@@ -1,4 +1,4 @@
-# ---- Python ----
+﻿# ---- Python ----
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -26,3 +26,6 @@ Thumbs.db
 #            若你更希望仓库瘦身，可把 data/ 加进来，但 README 的「同一哈希」约定要保留。
 #   report/  各人的核查记录与自动生成的报告（data_check / error_cases / repro_check 等），
 #            是答辩材料的一部分，必须进版本库。
+
+# ---- 本地打包产物（发给组员的 zip）----
+dist/
